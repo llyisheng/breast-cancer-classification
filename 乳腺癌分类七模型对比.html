@@ -7519,9 +7519,6 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="%E5%9F%BA%E4%BA%8E-scikit-learn-%E7%9A%84%E4%B9%B3%E8%85%BA%E7%99%8C%E8%89%AF%E6%81%B6%E6%80%A7%E5%88%86%E7%B1%BB%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96">基于 scikit-learn 的乳腺癌良恶性分类与可视化<a class="anchor-link" href="#%E5%9F%BA%E4%BA%8E-scikit-learn-%E7%9A%84%E4%B9%B3%E8%85%BA%E7%99%8C%E8%89%AF%E6%81%B6%E6%80%A7%E5%88%86%E7%B1%BB%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96">¶</a></h1><p>本实验使用 Breast Cancer Wisconsin Diagnostic 数据完成乳腺肿瘤良性（B）与恶性（M）分类。Notebook 包含完整的数据读取、探索性分析、预处理、七种分类方法、每种模型的独立结果图、综合比较和实验结论。</p>
 <p><strong>七种分类方法：</strong>逻辑回归、K近邻、支持向量机、决策树、随机森林、高斯朴素贝叶斯、梯度提升树。</p>
-<blockquote>
-<p>按课程模板要求，所有可视化均使用中文标题，并在标题末尾添加实现代码的学生姓名。提交前只需修改下一单元格中的 <code>STUDENT_NAME</code>。</p>
-</blockquote>
 </div>
 </div>
 </div>
@@ -8205,7 +8202,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="5.-%E9%80%BB%E8%BE%91%E5%9B%9E%E5%BD%92">5. 逻辑回归<a class="anchor-link" href="#5.-%E9%80%BB%E8%BE%91%E5%9B%9E%E5%BD%92">¶</a></h2><p>逻辑回归使用 Sigmoid 函数估计恶性概率，是结构简单、可解释性较强的线性分类基线。这里采用类别平衡权重，缓解良恶性样本数量不完全一致的影响。</p>
+<h2 id="5.-%E9%80%BB%E8%BE%91%E5%9B%9E%E5%BD%92">5. 逻辑回归<a class="anchor-link" href="#5.-%E9%80%BB%E8%BE%91%E5%9B%9E%E5%BD%92">¶</a></h2><p>逻辑回归虽然名称中带有“回归”，但它是经典的概率分类方法。模型先计算特征的线性组合，再通过 Sigmoid 函数将结果映射到 0～1 区间，作为样本属于恶性类别的概率；以 0.5 为默认阈值即可得到分类结果。模型参数可以理解为各特征对恶性概率对数优势的影响方向和强度，因此具有较好的可解释性。</p>
+<p>乳腺癌数据的不同特征量纲相差较大，例如面积和光滑度不能直接在同一尺度上比较，所以本实验在 Pipeline 中先进行中位数填补和标准化。模型设置 <code>class_weight="balanced"</code>，使少数类恶性样本在损失函数中获得更合理的权重；同时将最大迭代次数设为 5000，保证优化过程充分收敛。</p>
+<p>逻辑回归训练速度快、结果稳定、概率输出自然，是重要的线性基准模型。它的不足是决策边界本质上为线性，当良恶性之间存在复杂非线性关系时表达能力有限。本实验使用它判断标准化后的高维特征是否已具有较明显的近线性可分结构。</p>
 <p>下面的代码在训练集上完成五折分层交叉验证，在测试集上计算准确率、恶性精确率、恶性召回率、恶性 F1 和 ROC-AUC，并展示该模型独立的混淆矩阵、ROC 曲线及核心指标柱状图。</p>
 </div>
 </div>
@@ -8302,7 +8301,9 @@ weighted avg     0.9737    0.9737    0.9736       114
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="6.-K%E8%BF%91%E9%82%BB">6. K近邻<a class="anchor-link" href="#6.-K%E8%BF%91%E9%82%BB">¶</a></h2><p>K近邻根据特征空间中最近样本的类别进行投票。因为距离会受量纲影响，所以训练前必须进行标准化。本实验取 7 个邻居，在局部拟合能力和稳定性之间折中。</p>
+<h2 id="6.-K%E8%BF%91%E9%82%BB">6. K近邻<a class="anchor-link" href="#6.-K%E8%BF%91%E9%82%BB">¶</a></h2><p>K近邻（K-Nearest Neighbors，KNN）是一种基于实例的惰性学习方法。训练阶段主要保存训练样本，预测时计算待测样本与训练样本之间的距离，选取最近的 K 个邻居，并通过多数投票确定类别。它不预先假设数据分布，能够形成较灵活的非线性分类边界。</p>
+<p>距离计算对量纲十分敏感。如果不标准化，数值较大的面积、周长等特征会主导欧氏距离，因此本实验在 Pipeline 中先完成中位数填补和标准化。邻居数设置为 <code>n_neighbors=7</code>：K 太小容易受噪声和异常样本影响，产生过拟合；K 太大又会使局部边界过度平滑，甚至偏向样本较多的良性类别。</p>
+<p>KNN原理直观、无需复杂训练，适合检验样本在标准化特征空间中的局部聚类结构。但它预测时计算量较大，在高维空间还可能受到“维度灾难”影响，距离差异变得不够明显。因此其结果可与支持向量机和树模型形成有价值的对照。</p>
 <p>下面的代码在训练集上完成五折分层交叉验证，在测试集上计算准确率、恶性精确率、恶性召回率、恶性 F1 和 ROC-AUC，并展示该模型独立的混淆矩阵、ROC 曲线及核心指标柱状图。</p>
 </div>
 </div>
@@ -8397,7 +8398,9 @@ weighted avg     0.9569    0.9561    0.9558       114
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="7.-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA">7. 支持向量机<a class="anchor-link" href="#7.-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA">¶</a></h2><p>支持向量机通过最大化分类间隔提高泛化能力。RBF 核允许模型学习非线性分类边界；开启概率估计后可以计算 ROC-AUC 并绘制 ROC 曲线。</p>
+<h2 id="7.-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA">7. 支持向量机<a class="anchor-link" href="#7.-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA">¶</a></h2><p>支持向量机（Support Vector Machine，SVM）的核心思想是在两类样本之间寻找间隔最大的分离超平面。真正决定分类边界的是距离边界最近的少量“支持向量”，最大间隔原则通常能够带来较好的泛化能力。对于线性不可分数据，SVM可以利用核函数将样本隐式映射到更高维空间。</p>
+<p>本实验采用 RBF 径向基核，它依据样本间距离刻画局部相似性，能够学习平滑的非线性边界。参数 <code>C=2.0</code> 控制间隔宽度与训练误差之间的权衡：C 较大时更强调正确分类训练样本，C 较小时允许一定误差以获得更宽间隔；<code>gamma="scale"</code> 根据特征数量和方差自动确定核宽度。由于RBF核依赖距离，输入特征同样必须标准化。</p>
+<p>SVM特别适合样本量不大、特征维度较高的任务，与本数据集的569个样本和30个特征较为匹配。其不足是参数选择对性能影响较大，模型解释性弱于逻辑回归和决策树。开启 <code>probability=True</code> 后可以输出恶性概率，用于计算ROC-AUC和绘制ROC曲线，但会增加训练开销。</p>
 <p>下面的代码在训练集上完成五折分层交叉验证，在测试集上计算准确率、恶性精确率、恶性召回率、恶性 F1 和 ROC-AUC，并展示该模型独立的混淆矩阵、ROC 曲线及核心指标柱状图。</p>
 </div>
 </div>
@@ -8495,7 +8498,9 @@ weighted avg     0.9829    0.9825    0.9824       114
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="8.-%E5%86%B3%E7%AD%96%E6%A0%91">8. 决策树<a class="anchor-link" href="#8.-%E5%86%B3%E7%AD%96%E6%A0%91">¶</a></h2><p>决策树通过特征阈值递归划分样本，规则直观但容易过拟合。这里限制最大深度和叶节点最少样本数，以降低模型方差。</p>
+<h2 id="8.-%E5%86%B3%E7%AD%96%E6%A0%91">8. 决策树<a class="anchor-link" href="#8.-%E5%86%B3%E7%AD%96%E6%A0%91">¶</a></h2><p>决策树通过一系列“如果特征小于某个阈值”的规则递归划分样本空间。每次划分选择能够最大程度降低类别不纯度的特征与阈值，最终在叶节点给出良性或恶性预测。模型形成的规则接近人工判断流程，易于理解和解释，而且不要求特征标准化。</p>
+<p>单棵决策树很容易不断细分训练数据，形成复杂规则并记住噪声，导致训练表现很好但测试表现下降。为控制模型复杂度，本实验设置 <code>max_depth=5</code>，限制树的最大层数；设置 <code>min_samples_leaf=4</code>，要求每个叶节点至少包含4个样本，从而避免针对个别样本产生过细的划分。</p>
+<p>决策树能够自动捕捉特征间的非线性关系和交互作用，并可提供特征重要性。但它属于高方差模型，数据稍有变化就可能生成不同的树。本实验保留单树作为可解释基线，并与随机森林、梯度提升树比较，以观察集成学习对稳定性和泛化能力的改善。</p>
 <p>下面的代码在训练集上完成五折分层交叉验证，在测试集上计算准确率、恶性精确率、恶性召回率、恶性 F1 和 ROC-AUC，并展示该模型独立的混淆矩阵、ROC 曲线及核心指标柱状图。</p>
 </div>
 </div>
@@ -8592,7 +8597,9 @@ weighted avg     0.8807    0.8772    0.8740       114
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="9.-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97">9. 随机森林<a class="anchor-link" href="#9.-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97">¶</a></h2><p>随机森林训练多棵随机决策树并进行集成，通常比单棵决策树更稳定。类别平衡权重进一步提高模型对恶性样本的关注。</p>
+<h2 id="9.-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97">9. 随机森林<a class="anchor-link" href="#9.-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97">¶</a></h2><p>随机森林属于Bagging集成学习方法。它从训练集中进行有放回抽样，为每个子样本训练一棵决策树；树节点划分时又随机选择部分特征参与竞争。最终分类结果由多棵树投票得到。样本随机性和特征随机性降低了各棵树之间的相关性，从而显著减小单棵决策树的方差。</p>
+<p>本实验设置 <code>n_estimators=300</code>，使用300棵树获得稳定的集成结果；<code>min_samples_leaf=2</code>防止叶节点过小；<code>class_weight="balanced"</code>根据类别频数调整权重，使模型更加关注恶性样本；<code>n_jobs=-1</code>调用多个CPU核心并行训练。树模型依据阈值进行划分，不依赖距离，因此仅进行缺失值填补，不需要标准化。</p>
+<p>随机森林具有较强的非线性建模能力，对异常值和噪声相对稳健，还能通过特征重要性辅助解释。缺点是模型规模较大，整体决策过程不如单棵树直观。本实验特别比较其ROC-AUC与默认阈值下的召回率，以区分概率排序能力和最终分类结果。</p>
 <p>下面的代码在训练集上完成五折分层交叉验证，在测试集上计算准确率、恶性精确率、恶性召回率、恶性 F1 和 ROC-AUC，并展示该模型独立的混淆矩阵、ROC 曲线及核心指标柱状图。</p>
 </div>
 </div>
@@ -8690,7 +8697,9 @@ weighted avg     0.9652    0.9649    0.9647       114
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="10.-%E9%AB%98%E6%96%AF%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF">10. 高斯朴素贝叶斯<a class="anchor-link" href="#10.-%E9%AB%98%E6%96%AF%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF">¶</a></h2><p>高斯朴素贝叶斯假设各特征在给定类别时近似独立并服从高斯分布。虽然独立性假设较强，但训练速度快，适合作为概率分类基线。</p>
+<h2 id="10.-%E9%AB%98%E6%96%AF%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF">10. 高斯朴素贝叶斯<a class="anchor-link" href="#10.-%E9%AB%98%E6%96%AF%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF">¶</a></h2><p>高斯朴素贝叶斯基于贝叶斯定理进行概率分类。模型分别估计良性和恶性类别的先验概率，并假设在给定类别条件下，各个连续特征相互独立且服从高斯分布。预测时计算样本属于两类的后验概率，将其分到后验概率更高的类别。</p>
+<p>“朴素”独立性假设使模型只需估计每个类别下各特征的均值和方差，因此训练和预测速度都很快，对小样本任务也较友好。本实验在输入端进行中位数填补和标准化，以提高数值稳定性，并使用模型默认的方差平滑机制，防止某些特征方差过小造成概率计算异常。</p>
+<p>该数据中的半径、周长、面积等特征存在明显相关性，严格来说并不满足条件独立假设，因此高斯朴素贝叶斯的分类边界可能不如核方法和集成树灵活。不过它能够直接输出概率，是一个计算成本低、容易复现的重要基准，可用于检验简单概率假设能达到怎样的效果。</p>
 <p>下面的代码在训练集上完成五折分层交叉验证，在测试集上计算准确率、恶性精确率、恶性召回率、恶性 F1 和 ROC-AUC，并展示该模型独立的混淆矩阵、ROC 曲线及核心指标柱状图。</p>
 </div>
 </div>
@@ -8785,7 +8794,9 @@ weighted avg     0.9211    0.9211    0.9204       114
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="11.-%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91">11. 梯度提升树<a class="anchor-link" href="#11.-%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91">¶</a></h2><p>梯度提升树按顺序训练弱学习器，每一轮重点修正前一轮的错误，能够描述复杂的非线性关系。</p>
+<h2 id="11.-%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91">11. 梯度提升树<a class="anchor-link" href="#11.-%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91">¶</a></h2><p>梯度提升树属于Boosting集成学习方法。它不是独立训练多棵树后投票，而是按照顺序逐步建立弱学习器：后一棵树重点拟合当前集成模型尚未解释好的误差，并沿损失函数负梯度方向不断修正预测。多棵浅树叠加后，可以形成表达能力较强的非线性模型。</p>
+<p>本实验使用 <code>GradientBoostingClassifier(random_state=42)</code>，保持学习率、树数量和单棵树复杂度为scikit-learn默认设置，以便在不过度调参的情况下与其他常用分类器公平比较。梯度提升树按照特征阈值划分样本，不要求标准化，因此预处理只包含中位数填补。固定随机种子保证实验结果可重复。</p>
+<p>梯度提升树通常具有较高预测精度，能够学习复杂特征交互，并通过逐步纠错降低偏差。但模型按顺序训练，速度慢于随机森林的并行训练，而且树数、学习率和深度设置不当时也可能过拟合。本实验观察它是否能在乳腺癌数据上兼顾精确率、召回率与ROC-AUC。</p>
 <p>下面的代码在训练集上完成五折分层交叉验证，在测试集上计算准确率、恶性精确率、恶性召回率、恶性 F1 和 ROC-AUC，并展示该模型独立的混淆矩阵、ROC 曲线及核心指标柱状图。</p>
 </div>
 </div>
